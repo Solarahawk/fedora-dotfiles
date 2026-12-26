@@ -23,9 +23,10 @@ Other folders in `~/.config` are left alone; only what's in the repo is linked. 
 | `config/git/` | `~/.config/git/` | Git identity, `init.defaultBranch`, and commit signing with the GitHub SSH key from Bitwarden's agent (`allowed_signers` lets `git log --show-signature` check them). A `~/.gitconfig` would override it, so `install.sh` backs it up |
 | `config/lazygit/` | `~/.config/lazygit/` | Git TUI; theme layered on via `LG_CONFIG_FILE` in `config/zsh/.zshenv` |
 | `config/starship/` | `~/.config/starship/` | Prompt, bracketed module style; found via `STARSHIP_CONFIG` in `config/zsh/.zshenv` |
-| `config/sway/` | `~/.config/sway/` | Sway drop-ins read by Fedora's `/etc/sway/config`: `config.d/40-input.conf` turns on natural scrolling for touchpads and mice; `config.d/95-autostart.conf` starts Bitwarden (once waybar's tray is ready) and the Herdr desktop app at login |
-| `config/kitty/` | `~/.config/kitty/` | Terminal: JetBrains Mono Nerd Font (the Mono variant, so icons are one cell wide), size 11, Monokai Charcoal Ember colors included from `config/themes/` |
+| `config/sway/` | `~/.config/sway/` | Sway drop-ins read by Fedora's `/etc/sway/config`: `config.d/40-input.conf` turns on natural scrolling for touchpads and mice; `50-terminal.conf` opens kitty on Mod+` (instead of foot on Mod+Return) without a title bar or border; `50-mac-shortcuts.conf` puts macOS Cmd shortcuts on Alt (see below); `config.d/95-autostart.conf` starts Bitwarden (once waybar's tray is ready) and the Herdr desktop app at login |
+| `config/kitty/` | `~/.config/kitty/` | Terminal: JetBrains Mono Nerd Font (the Mono variant, so icons are one cell wide), size 11, Monokai Charcoal Ember colors included from `config/themes/`, no window decorations |
 | `config/herdr/` | `~/.config/herdr/` | Agent multiplexer: Monokai Charcoal Ember colors, copied from `config/themes/` (herdr can't include files). herdr also keeps its sockets, logs and `session.json` here; they're git-ignored |
+| `home/.local/bin/mac-shortcut` | `~/.local/bin/mac-shortcut` | Sends Ctrl+key to the focused app, or Ctrl+Shift+key to a terminal, through `wtype`; Sway runs it for the Alt shortcuts |
 | `home/.ssh/` | `~/.ssh/config`, `~/.ssh/*.pub` | SSH host config and public keys; private keys stay in Bitwarden's SSH agent |
 
 Also:
@@ -100,6 +101,20 @@ On a fresh Fedora Sway Spin install:
 Files that would block a link (such as defaults the installer or an app created) are moved to `~/.dotfiles-backup/<timestamp>/`, keeping their paths, before stowing. Empty folders left behind are removed so stow links whole app folders. `~/.ssh`, `~/.local/bin` and `~/.local/share/applications` always stay real folders. Because git doesn't keep file modes, each run also resets the repo's `home/.ssh` to ssh's usual modes: the folder 700, `config` 600, public keys 644.
 
 To bring an existing app config into the repo instead of replacing it, move its folder into `config/` (it then replaces the live folder on the next `--link-only`).
+
+## Sway shortcuts
+
+Fedora's defaults (`/etc/sway/config`) apply, with Mod = Super, except for these changes in `config/sway/config.d/`:
+
+| Keys | Action |
+|---|---|
+| Mod+` | Terminal (kitty). Mod+Return no longer opens one |
+| Alt+Q | Close the window (Cmd+Q) |
+| Alt+C / X / V | Copy / cut / paste |
+| Alt+W / T / N | Close tab / new tab / new window |
+| Alt+A / Z | Select all / undo |
+
+The Alt shortcuts send Ctrl+key to the focused app, or Ctrl+Shift+key to a terminal (kitty, foot, Ghostty), where Ctrl+C has to stay cancel. Either Alt key works, and apps no longer receive these Alt keys themselves (zsh's fzf Alt+C, for one).
 
 ## Secrets
 
