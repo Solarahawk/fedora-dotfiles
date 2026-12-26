@@ -27,5 +27,8 @@ ripgrep
 neovim
 lazygit
 
+# Terminal: kitty (Nerd Fonts come from the Brewfile)
+kitty
+
 # Dev tools
 gh

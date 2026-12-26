@@ -23,6 +23,7 @@ Other folders in `~/.config` are left alone; only what's in the repo is linked. 
 | `config/git/` | `~/.config/git/` | Git identity, `init.defaultBranch`, and commit signing with the GitHub SSH key from Bitwarden's agent (`allowed_signers` lets `git log --show-signature` check them). A `~/.gitconfig` would override it, so `install.sh` backs it up |
 | `config/lazygit/` | `~/.config/lazygit/` | Git TUI; theme layered on via `LG_CONFIG_FILE` in `config/zsh/.zshenv` |
 | `config/starship/` | `~/.config/starship/` | Prompt, bracketed module style; found via `STARSHIP_CONFIG` in `config/zsh/.zshenv` |
+| `config/herdr/` | `~/.config/herdr/` | Agent multiplexer: Monokai Charcoal Ember colors, copied from `config/themes/` (herdr can't include files). herdr also keeps its sockets, logs and `session.json` here; they're git-ignored |
 | `home/.ssh/` | `~/.ssh/config`, `~/.ssh/*.pub` | SSH host config and public keys; private keys stay in Bitwarden's SSH agent |
 
 Also:
@@ -30,7 +31,7 @@ Also:
 - `packages.txt`: dnf packages to install
 - `flatpaks.txt`: Flathub apps to install
 - `Brewfile`: Homebrew packages to install (see Package sources)
-- `install.sh`: installs packages, adds Flathub, sets zsh as login shell, links `config/` and `home/`, runs `brew bundle`
+- `install.sh`: installs packages, adds Flathub, sets zsh as login shell, links `config/` and `home/`, runs `brew bundle`, installs the Herdr desktop app
 
 ## Package sources
 
@@ -42,8 +43,11 @@ Install from the first source that has the package:
 2. **Flathub**, verified apps only, for desktop (GUI) apps → `flatpaks.txt`. `install.sh` adds Flathub with `--subset=verified`, so unverified apps aren't offered.
 3. **Homebrew**, `homebrew-core` only, for CLI tools Fedora lacks → `Brewfile`.
    - No third-party taps.
+   - One exception to homebrew-core: Nerd Fonts come as casks from `homebrew/cask` (Homebrew's own tap), because Fedora doesn't package them. Casks install fonts to `~/.local/share/fonts`. Only font casks, nothing else from `homebrew/cask`.
    - Never install anything dnf already provides (especially `python`, `pkg-config`, `openssl`, compilers).
    - Homebrew's dirs go at the **end** of `PATH` (see the Homebrew section of `config/zsh/.zshrc`), so dnf's tools always win over Homebrew's copies.
+4. **Vendor installers**, only for apps that none of the above has and whose developer ships an official installer. Each one is a recorded exception, run by its own step in `install.sh`:
+   - **Herdr desktop app** (herdr.dev): `curl -fsSL https://releases.herdr.dev/app/install.sh | sh`. Homebrew's `herdr-app` cask is macOS-only. It installs the app into `~/.local/share/herdr-app`, `herdr-app` and `herdr-core` (`hc`) into `~/.local/bin`, and a launcher entry; it checks each download's checksum. The app updates itself and herdr-core, so no package manager tracks them, and `install.sh` skips the step once the app is installed. It's a separate program from the herdr TUI (`brew "herdr"`): its settings are in `~/.config/herdr-app` (not tracked yet), so `config/herdr/config.toml` doesn't theme it, and agents in one don't show up in the other.
 
 Shell plugins are cloned from their upstream repos by `config/zsh/plugins.zsh`, not packaged.
 
@@ -52,7 +56,8 @@ Shell plugins are cloned from their upstream repos by `config/zsh/plugins.zsh`, 
 Version notes:
 
 - **atuin** comes from Fedora (18.12), which predates the `daemon-fuzzy` search mode and daemon autostart that the CachyOS config used, so `config/atuin/config.toml` sticks to settings 18.12 understands.
-- **starship, yazi, lf, worktrunk** aren't in Fedora's repos, so they come from Homebrew.
+- **starship, yazi, lf, worktrunk, herdr** aren't in Fedora's repos, so they come from Homebrew.
+- **Nerd Fonts:** JetBrains Mono and Fira Code, from Homebrew casks (see above). Point a terminal at `JetBrainsMono Nerd Font` or `FiraCode Nerd Font` for the icons `eza --icons` and starship use.
 
 ## First-time setup
 
@@ -66,7 +71,7 @@ On a fresh Fedora Sway Spin install:
    ```bash
    cd ~/dotfiles && ./install.sh --dry-run && ./install.sh
    ```
-   This installs the dnf packages, adds Flathub, sets zsh as login shell, backs up conflicting files (including `~/.gitconfig`) and links `config/` and `home/`, adds GitHub's SSH host key (after checking its fingerprint), installs Homebrew and the `Brewfile`.
+   This installs the dnf packages, adds Flathub, sets zsh as login shell, backs up conflicting files (including `~/.gitconfig`) and links `config/` and `home/`, adds GitHub's SSH host key (after checking its fingerprint), installs Homebrew and the `Brewfile`, and installs the Herdr desktop app with its own installer.
 3. **Log out and back in**, so zsh is the login shell. SDDM starts the session through it, so `SSH_AUTH_SOCK` (Bitwarden's agent, set in `config/zsh/.zshenv`) reaches GUI apps as well as terminals. The first zsh start clones the plugins.
 4. **Bitwarden desktop** (installed from Flathub by step 2): open it, log in, and in Settings turn on **Enable SSH agent** and approval prompts for key use. Until then commits fail: `config/git/config` signs every commit with the key in Bitwarden's agent, and the agent only answers while the app is running. Check the GitHub key is offered:
    ```bash

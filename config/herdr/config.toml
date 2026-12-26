@@ -1,0 +1,34 @@
+# herdr config, linked to ~/.config/herdr/config.toml.
+# Only settings that differ from the defaults are listed: `herdr --default-config`
+# prints them all. After editing, `herdr server reload-config` applies the change.
+
+[theme]
+# Monokai Charcoal Ember. herdr can't include other files, so these colors are a
+# copy of config/themes/monokai-charcoal-ember/herdr/monokai-charcoal-ember.toml:
+# change them there first, then here.
+#
+# The theme file uses [theme.custom.dark], which only applies when auto_switch is
+# on and the terminal reports a dark appearance. This theme is dark only, so it's
+# set as [theme.custom] to apply always. It overrides all 19 color tokens, so the
+# built-in theme underneath doesn't show through.
+
+[theme.custom]
+accent = "#E96401"        # highlights and active borders: the orange accent
+panel_bg = "#000c18"      # tab bar, floating panels, overlays, modals
+sidebar_bg = "reset"      # the terminal's own background
+active_row_bg = "#582D0F" # active Space and focused Agent rows
+selection_bg = "#BA5206"  # Navigate-mode cursor row
+surface0 = "#221915"      # tab backgrounds and notices
+surface1 = "#3A2212"      # hovered or dragged rows
+surface_dim = "#6B340D"   # separators
+overlay0 = "#787878"      # muted text and scrollbar track
+overlay1 = "#8F8F8F"      # brighter muted text and scrollbar thumb
+text = "#FFFFFF"
+subtext0 = "#CFCFC2"      # second-rank labels
+mauve = "#AE81FF"         # branch names, key labels, resize mode
+green = "#19FC8E"         # done and idle
+yellow = "#F9B031"        # working
+red = "#F43F1A"           # blocked or needs attention
+blue = "#02B5FC"          # unseen and done notifications
+teal = "#43B9D8"          # notification markers
+peach = "#E96401"         # interrupted and warnings
