@@ -201,4 +201,16 @@ echo "==> Installing Homebrew packages"
 # Let fontconfig find the Nerd Fonts the casks put in ~/.local/share/fonts
 fc-cache -f "$HOME/.local/share/fonts" >/dev/null
 
+echo "==> Installing the Herdr desktop app"
+# An exception to the package sources (README, Package sources): Herdr ships its
+# Linux app only through its own installer. It installs the app into
+# ~/.local/share/herdr-app, herdr-app and herdr-core (hc) into ~/.local/bin, and
+# a launcher entry, checking each download's checksum. The app updates itself
+# and herdr-core after that, so the installer only runs when the app is missing.
+if [[ -x "${XDG_DATA_HOME:-$HOME/.local/share}/herdr-app/herdr-app" ]]; then
+  echo "    already installed (it updates itself)"
+else
+  curl -fsSL https://releases.herdr.dev/app/install.sh | sh
+fi
+
 echo "==> Done. Log out and back in, then finish the manual steps in the README (First-time setup)."
