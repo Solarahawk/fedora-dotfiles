@@ -3,7 +3,7 @@
 Dotfiles for Fedora 45 Sway Spin on an Acer Swift Edge 16 (SFA16-41), managed with [GNU Stow](https://www.gnu.org/software/stow/).
 
 - **Now:** the zsh shell and its tools, prompt and themes, carried over from [cachyos-dotfiles](https://github.com/Solarahawk/cachyos-dotfiles) with the same layout.
-- **Next:** Sway itself. The Spin's default config is in `/etc/sway/config`; to customize it, copy it to `config/sway/config` and run `./install.sh --link-only`.
+- **Sway:** Fedora's `/etc/sway/config` stays the base, so Spin updates still reach it. Its last line includes `~/.config/sway/config.d/*.conf` after the system drop-ins (a file with the same name as a system one replaces it), so changes go in drop-ins under `config/sway/config.d/`. Check with `sway --validate`, apply with `swaymsg reload`.
 
 ## Layout
 
@@ -23,8 +23,10 @@ Other folders in `~/.config` are left alone; only what's in the repo is linked. 
 | `config/git/` | `~/.config/git/` | Git identity, `init.defaultBranch`, and commit signing with the GitHub SSH key from Bitwarden's agent (`allowed_signers` lets `git log --show-signature` check them). A `~/.gitconfig` would override it, so `install.sh` backs it up |
 | `config/lazygit/` | `~/.config/lazygit/` | Git TUI; theme layered on via `LG_CONFIG_FILE` in `config/zsh/.zshenv` |
 | `config/starship/` | `~/.config/starship/` | Prompt, bracketed module style; found via `STARSHIP_CONFIG` in `config/zsh/.zshenv` |
-| `config/kitty/` | `~/.config/kitty/` | Terminal: JetBrains Mono Nerd Font (the Mono variant, so icons are one cell wide), size 11, Monokai Charcoal Ember colors included from `config/themes/` |
+| `config/sway/` | `~/.config/sway/` | Sway drop-ins read by Fedora's `/etc/sway/config`: `config.d/40-input.conf` turns on natural scrolling for touchpads and mice, and Mac-style touchpad clicks (tap to click; one finger left-clicks and two right-click anywhere on the pad); `50-terminal.conf` opens kitty on Mod+` (instead of foot on Mod+Return) without a title bar or border; `50-mac-shortcuts.conf` puts macOS Cmd shortcuts on Alt (see below); `50-workspaces.conf` adds letter workspaces and opens Claude on Q and Firefox on B; `config.d/95-autostart.conf` starts Bitwarden (once waybar's tray is ready) and the Herdr desktop app at login |
+| `config/kitty/` | `~/.config/kitty/` | Terminal: JetBrains Mono Nerd Font (the Mono variant, so icons are one cell wide), size 11, Monokai Charcoal Ember colors included from `config/themes/`, no window decorations |
 | `config/herdr/` | `~/.config/herdr/` | Agent multiplexer: Monokai Charcoal Ember colors, copied from `config/themes/` (herdr can't include files). herdr also keeps its sockets, logs and `session.json` here; they're git-ignored |
+| `home/.local/bin/mac-shortcut` | `~/.local/bin/mac-shortcut` | Sends Ctrl+key to the focused app, or Ctrl+Shift+key to a terminal, through `wtype`; Sway runs it for the Alt shortcuts |
 | `home/.ssh/` | `~/.ssh/config`, `~/.ssh/*.pub` | SSH host config and public keys; private keys stay in Bitwarden's SSH agent |
 
 Also:
@@ -74,7 +76,7 @@ On a fresh Fedora Sway Spin install:
    ```
    This installs the dnf packages, adds Flathub, sets zsh as login shell, backs up conflicting files (including `~/.gitconfig`) and links `config/` and `home/`, adds GitHub's SSH host key (after checking its fingerprint), installs Homebrew and the `Brewfile`, and installs the Herdr desktop app with its own installer.
 3. **Log out and back in**, so zsh is the login shell. SDDM starts the session through it, so `SSH_AUTH_SOCK` (Bitwarden's agent, set in `config/zsh/.zshenv`) reaches GUI apps as well as terminals. The first zsh start clones the plugins.
-4. **Bitwarden desktop** (installed from Flathub by step 2): open it, log in, and in Settings turn on **Enable SSH agent** and approval prompts for key use. Until then commits fail: `config/git/config` signs every commit with the key in Bitwarden's agent, and the agent only answers while the app is running. Check the GitHub key is offered:
+4. **Bitwarden desktop** (installed from Flathub by step 2): open it, log in, and in Settings turn on **Enable SSH agent** and approval prompts for key use. Until then commits fail: `config/git/config` signs every commit with the key in Bitwarden's agent, and the agent only answers while the app is running. Sway starts it at login (`config/sway/config.d/95-autostart.conf`); turn on **Start to tray** in its settings so it starts without a window. Check the GitHub key is offered:
    ```bash
    ssh-add -l                # should list "GitHub (Solarahawk)"
    ssh -T git@github.com     # should say "Hi Solarahawk!"
@@ -99,6 +101,23 @@ On a fresh Fedora Sway Spin install:
 Files that would block a link (such as defaults the installer or an app created) are moved to `~/.dotfiles-backup/<timestamp>/`, keeping their paths, before stowing. Empty folders left behind are removed so stow links whole app folders. `~/.ssh`, `~/.local/bin` and `~/.local/share/applications` always stay real folders. Because git doesn't keep file modes, each run also resets the repo's `home/.ssh` to ssh's usual modes: the folder 700, `config` 600, public keys 644.
 
 To bring an existing app config into the repo instead of replacing it, move its folder into `config/` (it then replaces the live folder on the next `--link-only`).
+
+## Sway shortcuts
+
+Fedora's defaults (`/etc/sway/config`) apply, with Mod = Super, except for these changes in `config/sway/config.d/`:
+
+| Keys | Action |
+|---|---|
+| Mod+` | Terminal (kitty). Mod+Return no longer opens one |
+| Mod+Q / W / X / C / B / O / M / N | Letter workspaces: agent apps (Q, W), terminal (X), code editor (C), browser (B), Obsidian (O), mail and messages (M), entertainment (N). Mod+Shift+letter moves the window there. New Claude windows open on Q and new Firefox windows on B |
+| Mod+Tab | Back to the previous workspace (again to return) |
+| Mod+Ctrl+W / B / Q / C | Tabbed layout / split sideways / close window / reload Sway: Fedora's Mod+W, Mod+B, Mod+Shift+Q and Mod+Shift+C, moved to make room for the letter workspaces |
+| Alt+Q | Close the window (Cmd+Q) |
+| Alt+C / X / V | Copy / cut / paste |
+| Alt+W / T / N | Close tab / new tab / new window |
+| Alt+A / Z | Select all / undo |
+
+The Alt shortcuts send Ctrl+key to the focused app, or Ctrl+Shift+key to a terminal (kitty, foot, Ghostty), where Ctrl+C has to stay cancel. Either Alt key works, and apps no longer receive these Alt keys themselves (zsh's fzf Alt+C, for one).
 
 ## Secrets
 

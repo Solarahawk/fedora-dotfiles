@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# macOS-style Cmd shortcuts on Left Alt, run by Sway (config/sway/config.d/50-mac-shortcuts.conf).
+#   mac-shortcut c    sends Ctrl+C to the focused window, or Ctrl+Shift+C to a terminal
+# Terminals keep Ctrl+C for cancel, so their copy/paste/tab keys use Ctrl+Shift.
+# wtype types the keys through its own virtual keyboard, so the Alt still held
+# on the real keyboard doesn't reach the app.
+set -euo pipefail
+
+key="${1:?usage: mac-shortcut <key>}"
+
+# app_id for Wayland windows, the X11 class for XWayland ones
+app="$(swaymsg -t get_tree | jq -r 'first(.. | select(.focused? == true) | .app_id // .window_properties.class // empty)')"
+
+case "$app" in
+  kitty | foot | com.mitchellh.ghostty) wtype -M ctrl -M shift -k "$key" -m shift -m ctrl ;;
+  *) wtype -M ctrl -k "$key" -m ctrl ;;
+esac

@@ -30,5 +30,8 @@ lazygit
 # Terminal: kitty (Nerd Fonts come from the Brewfile)
 kitty
 
+# Sway: wtype sends the Left Alt (macOS Cmd) shortcuts (home/.local/bin/mac-shortcut)
+wtype
+
 # Dev tools
 gh
