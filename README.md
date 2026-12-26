@@ -35,7 +35,7 @@ Also:
 - `packages.txt`: dnf packages to install
 - `flatpaks.txt`: Flathub apps to install
 - `Brewfile`: Homebrew packages to install (see Package sources)
-- `install.sh`: installs packages, adds Flathub, sets zsh as login shell, links `config/` and `home/`, runs `brew bundle`, installs the Herdr desktop app
+- `install.sh`: adds vendor RPM repos, installs packages, adds Flathub, sets Brave as the default browser, sets zsh as login shell, links `config/` and `home/`, runs `brew bundle`, installs the Herdr desktop app
 
 ## Package sources
 
@@ -43,7 +43,7 @@ This is a fresh start: the CachyOS package list (Plasma, gaming, desktop apps) i
 
 Install from the first source that has the package:
 
-1. **dnf** (Fedora repos) → `packages.txt`. No COPR repos.
+1. **dnf** → `packages.txt`: Fedora's repos first. For an app Fedora doesn't package, its vendor's own signed RPM repo is also acceptable: one the vendor publishes, with `gpgcheck=1`, so dnf checks and updates the package with the rest of the system. `install.sh` adds these repos (`vendor_repos`) before installing. So far: **Brave** (`brave-browser`), whose site recommends its RPM over its Flatpak. No COPR repos and no other third-party repos.
 2. **Flathub**, verified apps only, for desktop (GUI) apps → `flatpaks.txt`. `install.sh` adds Flathub with `--subset=verified`, so unverified apps aren't offered.
 3. **Homebrew**, `homebrew-core` only, for CLI tools Fedora lacks → `Brewfile`.
    - No third-party taps.
@@ -75,7 +75,7 @@ On a fresh Fedora Sway Spin install:
    ```bash
    cd ~/dotfiles && ./install.sh --dry-run && ./install.sh
    ```
-   This installs the dnf packages, adds Flathub, sets zsh as login shell, backs up conflicting files (including `~/.gitconfig`) and links `config/` and `home/`, adds GitHub's SSH host key (after checking its fingerprint), installs Homebrew and the `Brewfile`, and installs the Herdr desktop app with its own installer.
+   This adds the vendor RPM repos (dnf asks you to confirm each repo's signing key), installs the dnf packages, adds Flathub and its apps, sets Brave as the default browser, sets zsh as login shell, backs up conflicting files (including `~/.gitconfig`) and links `config/` and `home/`, adds GitHub's SSH host key (after checking its fingerprint), installs Homebrew and the `Brewfile`, and installs the Herdr desktop app with its own installer.
 3. **Log out and back in**, so zsh is the login shell. SDDM starts the session through it, so `SSH_AUTH_SOCK` (Bitwarden's agent, set in `config/zsh/.zshenv`) reaches GUI apps as well as terminals. The first zsh start clones the plugins.
 4. **Bitwarden desktop** (installed from Flathub by step 2): open it, log in, and in Settings turn on **Enable SSH agent** and approval prompts for key use. Until then commits fail: `config/git/config` signs every commit with the key in Bitwarden's agent, and the agent only answers while the app is running. Sway starts it at login (`config/sway/config.d/95-autostart.conf`); turn on **Start to tray** in its settings so it starts without a window. Check the GitHub key is offered:
    ```bash

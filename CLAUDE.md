@@ -34,7 +34,7 @@ There is no test suite or CI. Run the checks that match the files you changed. D
 
 ## Packages
 
-dnf, then Flathub (verified GUI apps), then Homebrew core (CLI tools Fedora lacks). The one exception to Homebrew core: Nerd Font casks from `homebrew/cask`, because Fedora doesn't package them. The one vendor installer allowed is Herdr's desktop app (herdr.dev), which has no other Linux package: README, Package sources, says how it's installed. Don't add another vendor installer without asking. Never COPR repos, third-party RPM repos or third-party taps, and don't suggest them.
+dnf, then Flathub (verified GUI apps), then Homebrew core (CLI tools Fedora lacks). The one exception to Homebrew core: Nerd Font casks from `homebrew/cask`, because Fedora doesn't package them. The one vendor installer allowed is Herdr's desktop app (herdr.dev), which has no other Linux package: README, Package sources, says how it's installed. Don't add another vendor installer without asking. dnf may also use a vendor's own signed RPM repo (`gpgcheck=1`, so dnf checks and updates it) for an app Fedora doesn't package, such as Brave's; `install.sh` adds them in `vendor_repos`. Never COPR repos, other third-party RPM repos or third-party taps, and don't suggest them.
 
 This install starts fresh: don't carry packages over from `cachyos-dotfiles` unless asked. When a package is installed, add it to the matching section of `packages.txt`, `flatpaks.txt` or `Brewfile` without being asked. List only what was chosen, not its dependencies or what the Sway Spin already ships.
 

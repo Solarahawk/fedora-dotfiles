@@ -1,4 +1,5 @@
-# Packages installed by install.sh with dnf (Fedora repos).
+# Packages installed by install.sh with dnf: Fedora's repos, plus the vendor
+# repos install.sh adds (vendor_repos), each noted below.
 # One per line; '#' starts a comment; '@name' is a dnf group.
 # List only what was chosen, not dependencies or what the Sway Spin already ships.
 
@@ -35,3 +36,7 @@ wtype
 
 # Dev tools
 gh
+
+# Brave: the default web browser (install.sh sets it). From Brave's own signed
+# repo, which install.sh adds; Brave recommends it over its Flatpak.
+brave-browser

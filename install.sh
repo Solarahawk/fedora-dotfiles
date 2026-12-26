@@ -157,6 +157,19 @@ case "$MODE" in
     ;;
 esac
 
+echo "==> Adding vendor RPM repos"
+# A vendor's own signed repo (gpgcheck=1) for an app Fedora doesn't package;
+# dnf keeps it updated with the rest of the system. dnf asks to import each
+# repo's signing key the first time it installs from it.
+vendor_repos=(
+  https://brave-browser-rpm-release.s3.brave.com/brave-browser.repo # Brave
+)
+for url in "${vendor_repos[@]}"; do
+  if [[ ! -e "/etc/yum.repos.d/$(basename "$url")" ]]; then
+    sudo dnf config-manager addrepo --from-repofile="$url"
+  fi
+done
+
 echo "==> Installing dnf packages"
 mapfile -t pkgs < <(read_list "$DOTFILES/packages.txt")
 sudo dnf install "${pkgs[@]}"
@@ -170,6 +183,12 @@ if (( ${#apps[@]} )); then
   sudo flatpak install --system -y flathub "${apps[@]}"
 else
   echo "    no apps listed in flatpaks.txt"
+fi
+
+echo "==> Setting Brave as the default browser"
+# Writes ~/.config/mimeapps.list, which apps rewrite and so isn't tracked here.
+if rpm -q brave-browser >/dev/null 2>&1; then
+  xdg-settings set default-web-browser brave-browser.desktop
 fi
 
 echo "==> Setting zsh as login shell"
