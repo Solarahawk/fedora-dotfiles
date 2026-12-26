@@ -113,6 +113,7 @@ Fedora's defaults (`/etc/sway/config`) apply, with Mod = Super, except for these
 | Mod+Q / W / X / C / B / O / M / N | Letter workspaces: agent apps (Q, W), terminal (X), code editor (C), browser (B), Obsidian (O), mail and messages (M), entertainment (N). Mod+Shift+letter moves the window there. New Claude windows open on Q and new Firefox windows on B |
 | Mod+Tab | Back to the previous workspace (again to return) |
 | Mod+Ctrl+W / B / Q / C | Tabbed layout / split sideways / close window / reload Sway: Fedora's Mod+W, Mod+B, Mod+Shift+Q and Mod+Shift+C, moved to make room for the letter workspaces |
+| Alt+Space | App launcher, rofi (Cmd+Space). Mod+D no longer opens it |
 | Alt+Q | Close the window (Cmd+Q) |
 | Alt+C / X / V | Copy / cut / paste |
 | Alt+W / T / N | Close tab / new tab / new window |
