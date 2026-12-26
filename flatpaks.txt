@@ -1,0 +1,3 @@
+# Flatpak apps installed by install.sh from Flathub (verified apps only).
+# One application ID per line; '#' starts a comment.
+# For GUI apps that Fedora's repos don't have. Check first: dnf repoquery --available <name>

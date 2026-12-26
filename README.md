@@ -1,2 +1,99 @@
 # fedora-sway-dotfiles
 
+Dotfiles for Fedora 45 Sway Spin on an Acer Swift Edge 16 (SFA16-41), managed with [GNU Stow](https://www.gnu.org/software/stow/).
+
+- **Now:** the zsh shell and its tools, prompt and themes, carried over from [cachyos-dotfiles](https://github.com/Solarahawk/cachyos-dotfiles) with the same layout.
+- **Next:** Sway itself. The Spin's default config is in `/etc/sway/config`; to customize it, copy it to `config/sway/config` and run `./install.sh --link-only`.
+
+## Layout
+
+Two folders are linked with stow. Each one mirrors the folder it's linked into:
+
+- **`config/` → `~/.config`**: each folder inside is that app's `~/.config/<app>` folder, linked as a whole. Apps that keep a single file directly in `~/.config` get that file linked instead.
+- **`home/` → `~`**: the few files that live outside `~/.config`.
+
+Other folders in `~/.config` are left alone; only what's in the repo is linked. To track another app, move its folder into `config/` and run `./install.sh --link-only`.
+
+| Path in repo | Linked as | What it is |
+|---|---|---|
+| `config/zsh/` | `~/.config/zsh/` | zsh config, kept under XDG via `ZDOTDIR` |
+| `home/.zshenv` | `~/.zshenv` | Points zsh at `~/.config/zsh` (the only zsh file in `~`) |
+| `config/themes/` | `~/.config/themes/` | Custom themes for many apps, starting with Monokai Charcoal Ember; other configs link or point into it |
+| `config/atuin/` | `~/.config/atuin/` | Shell history: fuzzy search, Enter runs the selected command |
+| `config/git/` | `~/.config/git/` | Git identity, `init.defaultBranch`, and commit signing with the GitHub SSH key from Bitwarden's agent (`allowed_signers` lets `git log --show-signature` check them). A `~/.gitconfig` would override it, so `install.sh` backs it up |
+| `config/lazygit/` | `~/.config/lazygit/` | Git TUI; theme layered on via `LG_CONFIG_FILE` in `config/zsh/.zshenv` |
+| `config/starship/` | `~/.config/starship/` | Prompt, bracketed module style; found via `STARSHIP_CONFIG` in `config/zsh/.zshenv` |
+| `home/.ssh/` | `~/.ssh/config`, `~/.ssh/*.pub` | SSH host config and public keys; private keys stay in Bitwarden's SSH agent |
+
+Also:
+
+- `packages.txt`: dnf packages to install
+- `flatpaks.txt`: Flathub apps to install (none yet)
+- `Brewfile`: Homebrew packages to install (see Package sources)
+- `install.sh`: installs packages, adds Flathub, sets zsh as login shell, links `config/` and `home/`, runs `brew bundle`
+
+## Package sources
+
+This is a fresh start: the CachyOS package list (Plasma, gaming, desktop apps) isn't carried over. Add packages here as they're chosen for this machine. Don't list what the Sway Spin already ships.
+
+Install from the first source that has the package:
+
+1. **dnf** (Fedora repos) → `packages.txt`. No COPR repos.
+2. **Flathub**, verified apps only, for desktop (GUI) apps → `flatpaks.txt`. `install.sh` adds Flathub with `--subset=verified`, so unverified apps aren't offered.
+3. **Homebrew**, `homebrew-core` only, for CLI tools Fedora lacks → `Brewfile`.
+   - No third-party taps.
+   - Never install anything dnf already provides (especially `python`, `pkg-config`, `openssl`, compilers).
+   - Homebrew's dirs go at the **end** of `PATH` (see the Homebrew section of `config/zsh/.zshrc`), so dnf's tools always win over Homebrew's copies.
+
+Shell plugins are cloned from their upstream repos by `config/zsh/plugins.zsh`, not packaged.
+
+`install.sh` installs Homebrew itself with its official script into the default prefix, `/home/linuxbrew/.linuxbrew`. Its prerequisites (`@development-tools procps-ng curl file`) are in `packages.txt`.
+
+Version notes:
+
+- **atuin** comes from Fedora (18.12), which predates the `daemon-fuzzy` search mode and daemon autostart that the CachyOS config used, so `config/atuin/config.toml` sticks to settings 18.12 understands.
+- **starship, yazi, lf, worktrunk** aren't in Fedora's repos, so they come from Homebrew.
+
+## First-time setup
+
+On a fresh Fedora Sway Spin install:
+
+1. **Clone over HTTPS.** The SSH key lives in Bitwarden, which isn't set up yet.
+   ```bash
+   git clone https://github.com/Solarahawk/fedora-dotfiles.git ~/dotfiles
+   ```
+2. **Run the installer.** It asks for your password for dnf, Flathub, `chsh` and the Homebrew installer.
+   ```bash
+   cd ~/dotfiles && ./install.sh --dry-run && ./install.sh
+   ```
+   This installs the dnf packages, adds Flathub, sets zsh as login shell, backs up conflicting files (including `~/.gitconfig`) and links `config/` and `home/`, adds GitHub's SSH host key (after checking its fingerprint), installs Homebrew and the `Brewfile`.
+3. **Log out and back in**, so zsh is the login shell. SDDM starts the session through it, so `SSH_AUTH_SOCK` (Bitwarden's agent, set in `config/zsh/.zshenv`) reaches GUI apps as well as terminals. The first zsh start clones the plugins.
+4. **Bitwarden:** not installed yet. Until it is, commits fail: `config/git/config` signs every commit with the key in Bitwarden's agent. When it's installed, log in, turn on **Enable SSH agent** in Settings, then check:
+   ```bash
+   ssh-add -l                # should list "GitHub (Solarahawk)"
+   ssh -T git@github.com     # should say "Hi Solarahawk!"
+   ```
+   `config/zsh/.zshenv` finds the agent's socket for both the Flathub app (`com.bitwarden.desktop`) and a native install.
+5. **Switch the repo to SSH:**
+   ```bash
+   git -C ~/dotfiles remote set-url origin git@github.com:Solarahawk/fedora-dotfiles.git
+   ```
+6. **GitHub CLI:** `gh auth login`. Choose SSH, and don't generate a new key (the key is in Bitwarden and already on GitHub, including as a signing key).
+7. **Bitwarden CLI:** `bw` isn't installed yet; `load-tokens` (in `config/zsh/bitwarden.zsh`) needs it.
+8. **Optional:** `volta install node` if you need Node.js.
+
+## Usage
+
+```bash
+./install.sh --dry-run     # preview backups and links, change nothing
+./install.sh               # everything in First-time setup step 2
+./install.sh --link-only   # only backups and links (e.g. after adding an app folder)
+```
+
+Files that would block a link (such as defaults the installer or an app created) are moved to `~/.dotfiles-backup/<timestamp>/`, keeping their paths, before stowing. Empty folders left behind are removed so stow links whole app folders. `~/.ssh`, `~/.local/bin` and `~/.local/share/applications` always stay real folders.
+
+To bring an existing app config into the repo instead of replacing it, move its folder into `config/` (it then replaces the live folder on the next `--link-only`).
+
+## Secrets
+
+Never commit tokens. `access-tokens.zsh` and `*.local.zsh` are git-ignored; keep them only on the machine.
