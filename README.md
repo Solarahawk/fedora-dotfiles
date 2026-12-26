@@ -90,7 +90,7 @@ On a fresh Fedora Sway Spin install:
 ./install.sh --link-only   # only backups and links (e.g. after adding an app folder)
 ```
 
-Files that would block a link (such as defaults the installer or an app created) are moved to `~/.dotfiles-backup/<timestamp>/`, keeping their paths, before stowing. Empty folders left behind are removed so stow links whole app folders. `~/.ssh`, `~/.local/bin` and `~/.local/share/applications` always stay real folders.
+Files that would block a link (such as defaults the installer or an app created) are moved to `~/.dotfiles-backup/<timestamp>/`, keeping their paths, before stowing. Empty folders left behind are removed so stow links whole app folders. `~/.ssh`, `~/.local/bin` and `~/.local/share/applications` always stay real folders. Because git doesn't keep file modes, each run also resets the repo's `home/.ssh` to ssh's usual modes: the folder 700, `config` 600, public keys 644.
 
 To bring an existing app config into the repo instead of replacing it, move its folder into `config/` (it then replaces the live folder on the next `--link-only`).
 
