@@ -28,7 +28,7 @@ Other folders in `~/.config` are left alone; only what's in the repo is linked. 
 Also:
 
 - `packages.txt`: dnf packages to install
-- `flatpaks.txt`: Flathub apps to install (none yet)
+- `flatpaks.txt`: Flathub apps to install
 - `Brewfile`: Homebrew packages to install (see Package sources)
 - `install.sh`: installs packages, adds Flathub, sets zsh as login shell, links `config/` and `home/`, runs `brew bundle`
 
@@ -68,18 +68,18 @@ On a fresh Fedora Sway Spin install:
    ```
    This installs the dnf packages, adds Flathub, sets zsh as login shell, backs up conflicting files (including `~/.gitconfig`) and links `config/` and `home/`, adds GitHub's SSH host key (after checking its fingerprint), installs Homebrew and the `Brewfile`.
 3. **Log out and back in**, so zsh is the login shell. SDDM starts the session through it, so `SSH_AUTH_SOCK` (Bitwarden's agent, set in `config/zsh/.zshenv`) reaches GUI apps as well as terminals. The first zsh start clones the plugins.
-4. **Bitwarden:** not installed yet. Until it is, commits fail: `config/git/config` signs every commit with the key in Bitwarden's agent. When it's installed, log in, turn on **Enable SSH agent** in Settings, then check:
+4. **Bitwarden desktop** (installed from Flathub by step 2): open it, log in, and in Settings turn on **Enable SSH agent** and approval prompts for key use. Until then commits fail: `config/git/config` signs every commit with the key in Bitwarden's agent, and the agent only answers while the app is running. Check the GitHub key is offered:
    ```bash
    ssh-add -l                # should list "GitHub (Solarahawk)"
    ssh -T git@github.com     # should say "Hi Solarahawk!"
    ```
-   `config/zsh/.zshenv` finds the agent's socket for both the Flathub app (`com.bitwarden.desktop`) and a native install.
+   `config/zsh/.zshenv` points `SSH_AUTH_SOCK` at the Flathub app's socket, `~/.var/app/com.bitwarden.desktop/data/.bitwarden-ssh-agent.sock`, as soon as the app is installed. New terminals pick it up at once; Sway and apps started from it need a fresh login.
 5. **Switch the repo to SSH:**
    ```bash
    git -C ~/dotfiles remote set-url origin git@github.com:Solarahawk/fedora-dotfiles.git
    ```
 6. **GitHub CLI:** `gh auth login`. Choose SSH, and don't generate a new key (the key is in Bitwarden and already on GitHub, including as a signing key).
-7. **Bitwarden CLI:** `bw` isn't installed yet; `load-tokens` (in `config/zsh/bitwarden.zsh`) needs it.
+7. **Bitwarden CLI:** `bw login` (once; `bw` comes from the `Brewfile`). Then `load-tokens` in any shell that needs API tokens.
 8. **Optional:** `volta install node` if you need Node.js.
 
 ## Usage

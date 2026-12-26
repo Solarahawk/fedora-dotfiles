@@ -35,9 +35,10 @@ unset _lg_theme
 # ---------- SSH ----------
 # Bitwarden desktop's SSH agent. Also reaches GUI apps: SDDM starts the session
 # through a zsh login shell, so Sway and the systemd user manager inherit it.
-# The Flathub build keeps its socket inside its sandbox folder. Until Bitwarden is
-# installed, SSH_AUTH_SOCK is left as the session set it.
-if [[ -d "$HOME/.var/app/com.bitwarden.desktop" ]]; then
+# The Flathub build (installed system-wide by install.sh) keeps its socket inside
+# its sandbox folder. Until Bitwarden is installed, SSH_AUTH_SOCK is left as the
+# session set it.
+if [[ -d /var/lib/flatpak/app/com.bitwarden.desktop || -d "$HOME/.local/share/flatpak/app/com.bitwarden.desktop" ]]; then
   export SSH_AUTH_SOCK="$HOME/.var/app/com.bitwarden.desktop/data/.bitwarden-ssh-agent.sock"
 elif command -v bitwarden >/dev/null 2>&1; then
   export SSH_AUTH_SOCK="$HOME/.bitwarden-ssh-agent.sock"
