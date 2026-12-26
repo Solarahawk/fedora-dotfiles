@@ -122,6 +122,12 @@ link_dotfiles() {
   local dir
   for dir in "${KEEP_REAL[@]}"; do mkdir -p "$TARGET/$dir"; done
   chmod 700 "$TARGET/.ssh"
+  # ~/.ssh links into the repo, so the repo copies need ssh's modes. git only
+  # stores the executable bit, so a clone leaves them at 644: the folder and
+  # config become private to you, public keys stay 644 (as ssh-keygen writes them).
+  chmod 700 "$DOTFILES/home/.ssh"
+  find "$DOTFILES/home/.ssh" -type f ! -name '*.pub' -exec chmod 600 {} +
+  find "$DOTFILES/home/.ssh" -type f -name '*.pub' -exec chmod 644 {} +
   echo "==> Linking dotfiles"
   stow_roots
 }
