@@ -23,7 +23,7 @@ Other folders in `~/.config` are left alone; only what's in the repo is linked. 
 | `config/git/` | `~/.config/git/` | Git identity, `init.defaultBranch`, and commit signing with the GitHub SSH key from Bitwarden's agent (`allowed_signers` lets `git log --show-signature` check them). A `~/.gitconfig` would override it, so `install.sh` backs it up |
 | `config/lazygit/` | `~/.config/lazygit/` | Git TUI; theme layered on via `LG_CONFIG_FILE` in `config/zsh/.zshenv` |
 | `config/starship/` | `~/.config/starship/` | Prompt, bracketed module style; found via `STARSHIP_CONFIG` in `config/zsh/.zshenv` |
-| `config/sway/` | `~/.config/sway/` | Sway drop-ins read by Fedora's `/etc/sway/config`: `config.d/40-input.conf` turns on natural scrolling for touchpads and mice |
+| `config/sway/` | `~/.config/sway/` | Sway drop-ins read by Fedora's `/etc/sway/config`: `config.d/40-input.conf` turns on natural scrolling for touchpads and mice; `config.d/95-autostart.conf` starts Bitwarden (once waybar's tray is ready) and the Herdr desktop app at login |
 | `config/kitty/` | `~/.config/kitty/` | Terminal: JetBrains Mono Nerd Font (the Mono variant, so icons are one cell wide), size 11, Monokai Charcoal Ember colors included from `config/themes/` |
 | `config/herdr/` | `~/.config/herdr/` | Agent multiplexer: Monokai Charcoal Ember colors, copied from `config/themes/` (herdr can't include files). herdr also keeps its sockets, logs and `session.json` here; they're git-ignored |
 | `home/.ssh/` | `~/.ssh/config`, `~/.ssh/*.pub` | SSH host config and public keys; private keys stay in Bitwarden's SSH agent |
@@ -75,7 +75,7 @@ On a fresh Fedora Sway Spin install:
    ```
    This installs the dnf packages, adds Flathub, sets zsh as login shell, backs up conflicting files (including `~/.gitconfig`) and links `config/` and `home/`, adds GitHub's SSH host key (after checking its fingerprint), installs Homebrew and the `Brewfile`, and installs the Herdr desktop app with its own installer.
 3. **Log out and back in**, so zsh is the login shell. SDDM starts the session through it, so `SSH_AUTH_SOCK` (Bitwarden's agent, set in `config/zsh/.zshenv`) reaches GUI apps as well as terminals. The first zsh start clones the plugins.
-4. **Bitwarden desktop** (installed from Flathub by step 2): open it, log in, and in Settings turn on **Enable SSH agent** and approval prompts for key use. Until then commits fail: `config/git/config` signs every commit with the key in Bitwarden's agent, and the agent only answers while the app is running. Check the GitHub key is offered:
+4. **Bitwarden desktop** (installed from Flathub by step 2): open it, log in, and in Settings turn on **Enable SSH agent** and approval prompts for key use. Until then commits fail: `config/git/config` signs every commit with the key in Bitwarden's agent, and the agent only answers while the app is running. Sway starts it at login (`config/sway/config.d/95-autostart.conf`); turn on **Start to tray** in its settings so it starts without a window. Check the GitHub key is offered:
    ```bash
    ssh-add -l                # should list "GitHub (Solarahawk)"
    ssh -T git@github.com     # should say "Hi Solarahawk!"
