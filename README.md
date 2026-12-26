@@ -23,7 +23,7 @@ Other folders in `~/.config` are left alone; only what's in the repo is linked. 
 | `config/git/` | `~/.config/git/` | Git identity, `init.defaultBranch`, and commit signing with the GitHub SSH key from Bitwarden's agent (`allowed_signers` lets `git log --show-signature` check them). A `~/.gitconfig` would override it, so `install.sh` backs it up |
 | `config/lazygit/` | `~/.config/lazygit/` | Git TUI; theme layered on via `LG_CONFIG_FILE` in `config/zsh/.zshenv` |
 | `config/starship/` | `~/.config/starship/` | Prompt, bracketed module style; found via `STARSHIP_CONFIG` in `config/zsh/.zshenv` |
-| `config/sway/` | `~/.config/sway/` | Sway drop-ins read by Fedora's `/etc/sway/config`: `config.d/20-appearance.conf` sets dark mode for apps (GNOME's `color-scheme` and `gtk-theme`, which live in dconf and so are set at each login); `config.d/40-input.conf` turns on natural scrolling for touchpads and mice, and Mac-style touchpad clicks (tap to click; one finger left-clicks and two right-click anywhere on the pad), and Caps Lock as Ctrl; `50-terminal.conf` opens kitty on Mod+` (instead of foot on Mod+Return) without a title bar or border; `50-mac-shortcuts.conf` puts macOS Cmd shortcuts on Alt (see below); `50-workspaces.conf` adds letter workspaces and opens Claude on Q and Firefox on B; `config.d/95-autostart.conf` starts Bitwarden (once waybar's tray is ready) and the Herdr desktop app at login |
+| `config/sway/` | `~/.config/sway/` | Sway drop-ins read by Fedora's `/etc/sway/config`: `config.d/20-appearance.conf` sets dark mode for apps (GNOME's `color-scheme` and `gtk-theme`, which live in dconf and so are set at each login); `config.d/40-input.conf` turns on natural scrolling for touchpads and mice, and Mac-style touchpad clicks (tap to click; one finger left-clicks and two right-click anywhere on the pad), and Caps Lock as Ctrl; `50-terminal.conf` opens kitty on Mod+` (instead of foot on Mod+Return) without a title bar or border; `50-mac-shortcuts.conf` puts macOS Cmd shortcuts on Alt (see below); `50-workspaces.conf` adds letter workspaces and opens Claude on Q and Firefox and Brave on B; `config.d/95-autostart.conf` starts Bitwarden (once waybar's tray is ready) and the Herdr desktop app at login |
 | `config/waybar/` | `~/.config/waybar/` | Bar: includes Fedora's `/etc/xdg/waybar/config.jsonc` and overrides only what differs; workspace buttons sorted alphabetically. Fedora's `style.css` still applies |
 | `config/kitty/` | `~/.config/kitty/` | Terminal: JetBrains Mono Nerd Font (the Mono variant, so icons are one cell wide), size 11, Monokai Charcoal Ember colors included from `config/themes/`, no window decorations |
 | `config/herdr/` | `~/.config/herdr/` | Agent multiplexer: Monokai Charcoal Ember colors, copied from `config/themes/` (herdr can't include files). herdr also keeps its sockets, logs and `session.json` here; they're git-ignored |
@@ -35,7 +35,7 @@ Also:
 - `packages.txt`: dnf packages to install
 - `flatpaks.txt`: Flathub apps to install
 - `Brewfile`: Homebrew packages to install (see Package sources)
-- `install.sh`: installs packages, adds Flathub, sets zsh as login shell, links `config/` and `home/`, runs `brew bundle`, installs the Herdr desktop app
+- `install.sh`: adds vendor RPM repos, installs packages, adds Flathub, sets Brave as the default browser, sets zsh as login shell, links `config/` and `home/`, runs `brew bundle`, installs the Herdr desktop app
 
 ## Package sources
 
@@ -43,7 +43,7 @@ This is a fresh start: the CachyOS package list (Plasma, gaming, desktop apps) i
 
 Install from the first source that has the package:
 
-1. **dnf** (Fedora repos) → `packages.txt`. No COPR repos.
+1. **dnf** → `packages.txt`: Fedora's repos first. For an app Fedora doesn't package, its vendor's own signed RPM repo is also acceptable: one the vendor publishes, with `gpgcheck=1`, so dnf checks and updates the package with the rest of the system. `install.sh` adds these repos (`vendor_repos`) before installing. So far: **Brave** (`brave-browser`), whose site recommends its RPM over its Flatpak. No COPR repos and no other third-party repos.
 2. **Flathub**, verified apps only, for desktop (GUI) apps → `flatpaks.txt`. `install.sh` adds Flathub with `--subset=verified`, so unverified apps aren't offered.
 3. **Homebrew**, `homebrew-core` only, for CLI tools Fedora lacks → `Brewfile`.
    - No third-party taps.
@@ -75,7 +75,7 @@ On a fresh Fedora Sway Spin install:
    ```bash
    cd ~/dotfiles && ./install.sh --dry-run && ./install.sh
    ```
-   This installs the dnf packages, adds Flathub, sets zsh as login shell, backs up conflicting files (including `~/.gitconfig`) and links `config/` and `home/`, adds GitHub's SSH host key (after checking its fingerprint), installs Homebrew and the `Brewfile`, and installs the Herdr desktop app with its own installer.
+   This adds the vendor RPM repos (dnf asks you to confirm each repo's signing key), installs the dnf packages, adds Flathub and its apps, sets Brave as the default browser, sets zsh as login shell, backs up conflicting files (including `~/.gitconfig`) and links `config/` and `home/`, adds GitHub's SSH host key (after checking its fingerprint), installs Homebrew and the `Brewfile`, and installs the Herdr desktop app with its own installer.
 3. **Log out and back in**, so zsh is the login shell. SDDM starts the session through it, so `SSH_AUTH_SOCK` (Bitwarden's agent, set in `config/zsh/.zshenv`) reaches GUI apps as well as terminals. The first zsh start clones the plugins.
 4. **Bitwarden desktop** (installed from Flathub by step 2): open it, log in, and in Settings turn on **Enable SSH agent** and approval prompts for key use. Until then commits fail: `config/git/config` signs every commit with the key in Bitwarden's agent, and the agent only answers while the app is running. Sway starts it at login (`config/sway/config.d/95-autostart.conf`); turn on **Start to tray** in its settings so it starts without a window. Check the GitHub key is offered:
    ```bash
@@ -110,7 +110,7 @@ Fedora's defaults (`/etc/sway/config`) apply, with Mod = Super, except for these
 | Keys | Action |
 |---|---|
 | Mod+` | Terminal (kitty). Mod+Return no longer opens one |
-| Mod+Q / W / X / C / B / O / M / N | Letter workspaces: agent apps (Q, W), terminal (X), code editor (C), browser (B), Obsidian (O), mail and messages (M), entertainment (N). Mod+Shift+letter moves the window there. New Claude windows open on Q and new Firefox windows on B |
+| Mod+Q / W / X / C / B / O / M / N | Letter workspaces: agent apps (Q, W), terminal (X), code editor (C), browser (B), Obsidian (O), mail and messages (M), entertainment (N). Mod+Shift+letter moves the window there. New Claude windows open on Q, new Firefox and Brave windows on B |
 | Mod+Tab | Back to the previous workspace (again to return) |
 | Mod+Ctrl+W / B / Q / C | Tabbed layout / split sideways / close window / reload Sway: Fedora's Mod+W, Mod+B, Mod+Shift+Q and Mod+Shift+C, moved to make room for the letter workspaces |
 | Alt+Space | App launcher, rofi (Cmd+Space). Mod+D no longer opens it |
