@@ -23,6 +23,7 @@ Other folders in `~/.config` are left alone; only what's in the repo is linked. 
 | `config/git/` | `~/.config/git/` | Git identity, `init.defaultBranch`, and commit signing with the GitHub SSH key from Bitwarden's agent (`allowed_signers` lets `git log --show-signature` check them). A `~/.gitconfig` would override it, so `install.sh` backs it up |
 | `config/lazygit/` | `~/.config/lazygit/` | Git TUI; theme layered on via `LG_CONFIG_FILE` in `config/zsh/.zshenv` |
 | `config/starship/` | `~/.config/starship/` | Prompt, bracketed module style; found via `STARSHIP_CONFIG` in `config/zsh/.zshenv` |
+| `config/kitty/` | `~/.config/kitty/` | Terminal: JetBrains Mono Nerd Font (the Mono variant, so icons are one cell wide), size 11 |
 | `config/herdr/` | `~/.config/herdr/` | Agent multiplexer: Monokai Charcoal Ember colors, copied from `config/themes/` (herdr can't include files). herdr also keeps its sockets, logs and `session.json` here; they're git-ignored |
 | `home/.ssh/` | `~/.ssh/config`, `~/.ssh/*.pub` | SSH host config and public keys; private keys stay in Bitwarden's SSH agent |
 
