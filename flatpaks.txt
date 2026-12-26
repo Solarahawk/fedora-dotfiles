@@ -1,3 +1,7 @@
 # Flatpak apps installed by install.sh from Flathub (verified apps only).
 # One application ID per line; '#' starts a comment.
 # For GUI apps that Fedora's repos don't have. Check first: dnf repoquery --available <name>
+
+# Bitwarden desktop: password vault and the SSH agent that holds the GitHub key
+# (commit signing, git over SSH). config/zsh/.zshenv points SSH_AUTH_SOCK at it.
+com.bitwarden.desktop
