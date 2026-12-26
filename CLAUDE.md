@@ -27,7 +27,7 @@ There is no test suite or CI. Run the checks that match the files you changed. D
 ## Where things go
 
 - **New app config:** move its folder to `config/<app>/`, run `./install.sh --link-only`, add a row to the README table. Only files that can't live in `~/.config` go in `home/`.
-- **Sway:** not tracked yet; the Spin's default is `/etc/sway/config`. Its config will go in `config/sway/`. The old Hyprland keybind scheme (Super+letter workspaces, H/J/K/L focus, Left Alt as macOS Cmd) in `cachyos-dotfiles/dormant/hypr/config/binds.lua` is a reference.
+- **Sway:** Fedora's `/etc/sway/config` is the base and isn't copied. Changes go in drop-ins, `config/sway/config.d/NN-topic.conf`, which it includes last (a drop-in named like a system one in `/usr/share/sway/config.d` replaces it). Run `sway --validate` before `swaymsg reload`; a reload applies to the running session. The old Hyprland keybind scheme (Super+letter workspaces, H/J/K/L focus, Left Alt as macOS Cmd) in `cachyos-dotfiles/dormant/hypr/config/binds.lua` is a reference.
 - **zsh:** environment and PATH in `.zshenv`, everything else in the topic files `.zshrc` sources. Load order matters: zsh-vi-mode resets key bindings, so fzf, atuin and `bindings.zsh` must come after `plugins.zsh`.
 - **Themes:** shared ones live in `config/themes/<theme>/<app>/`; app configs link or point there instead of keeping copies.
 - **git:** `config/git/config` is the global config, so `git config --global` edits a tracked, public file: never add credentials or credential helpers. Commits are SSH-signed through Bitwarden's agent, which asks the user to approve each signature; a commit waits until they do.

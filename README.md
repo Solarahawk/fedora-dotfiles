@@ -3,7 +3,7 @@
 Dotfiles for Fedora 45 Sway Spin on an Acer Swift Edge 16 (SFA16-41), managed with [GNU Stow](https://www.gnu.org/software/stow/).
 
 - **Now:** the zsh shell and its tools, prompt and themes, carried over from [cachyos-dotfiles](https://github.com/Solarahawk/cachyos-dotfiles) with the same layout.
-- **Next:** Sway itself. The Spin's default config is in `/etc/sway/config`; to customize it, copy it to `config/sway/config` and run `./install.sh --link-only`.
+- **Sway:** Fedora's `/etc/sway/config` stays the base, so Spin updates still reach it. Its last line includes `~/.config/sway/config.d/*.conf` after the system drop-ins (a file with the same name as a system one replaces it), so changes go in drop-ins under `config/sway/config.d/`. Check with `sway --validate`, apply with `swaymsg reload`.
 
 ## Layout
 
@@ -23,6 +23,7 @@ Other folders in `~/.config` are left alone; only what's in the repo is linked. 
 | `config/git/` | `~/.config/git/` | Git identity, `init.defaultBranch`, and commit signing with the GitHub SSH key from Bitwarden's agent (`allowed_signers` lets `git log --show-signature` check them). A `~/.gitconfig` would override it, so `install.sh` backs it up |
 | `config/lazygit/` | `~/.config/lazygit/` | Git TUI; theme layered on via `LG_CONFIG_FILE` in `config/zsh/.zshenv` |
 | `config/starship/` | `~/.config/starship/` | Prompt, bracketed module style; found via `STARSHIP_CONFIG` in `config/zsh/.zshenv` |
+| `config/sway/` | `~/.config/sway/` | Sway drop-ins read by Fedora's `/etc/sway/config`: `config.d/40-input.conf` turns on natural scrolling for touchpads and mice |
 | `config/kitty/` | `~/.config/kitty/` | Terminal: JetBrains Mono Nerd Font (the Mono variant, so icons are one cell wide), size 11, Monokai Charcoal Ember colors included from `config/themes/` |
 | `config/herdr/` | `~/.config/herdr/` | Agent multiplexer: Monokai Charcoal Ember colors, copied from `config/themes/` (herdr can't include files). herdr also keeps its sockets, logs and `session.json` here; they're git-ignored |
 | `home/.ssh/` | `~/.ssh/config`, `~/.ssh/*.pub` | SSH host config and public keys; private keys stay in Bitwarden's SSH agent |
