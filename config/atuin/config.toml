@@ -1,0 +1,12 @@
+# Atuin shell history. Only settings that differ from the defaults are listed;
+# `atuin` documents the rest at https://docs.atuin.sh/configuration/config/
+#
+# Written for the atuin in Fedora's repos (18.12). Newer releases add a
+# "daemon-fuzzy" search mode and a self-starting daemon ([daemon] autostart);
+# 18.12 rejects both, so they aren't used here.
+
+## Enter runs the selected command; Tab puts it on the prompt for editing
+enter_accept = true
+
+## Fuzzy matching in interactive search (Ctrl-R, Up)
+search_mode = "fuzzy"

@@ -1,0 +1,31 @@
+# Packages installed by install.sh with dnf (Fedora repos).
+# One per line; '#' starts a comment; '@name' is a dnf group.
+# List only what was chosen, not dependencies or what the Sway Spin already ships.
+
+# Dotfiles tooling
+git
+stow
+
+# Homebrew prerequisites (install.sh installs Homebrew itself)
+@development-tools
+procps-ng
+curl
+file
+
+# Shell
+zsh
+
+# Used by the zsh config (config/zsh). fd-find provides the `fd` command.
+# starship, yazi, lf and worktrunk aren't in Fedora's repos: see Brewfile.
+zoxide
+atuin
+fzf
+fd-find
+bat
+eza
+ripgrep
+neovim
+lazygit
+
+# Dev tools
+gh
