@@ -23,6 +23,7 @@ Other folders in `~/.config` are left alone; only what's in the repo is linked. 
 | `config/git/` | `~/.config/git/` | Git identity, `init.defaultBranch`, and commit signing with the GitHub SSH key from Bitwarden's agent (`allowed_signers` lets `git log --show-signature` check them). A `~/.gitconfig` would override it, so `install.sh` backs it up |
 | `config/lazygit/` | `~/.config/lazygit/` | Git TUI; theme layered on via `LG_CONFIG_FILE` in `config/zsh/.zshenv` |
 | `config/starship/` | `~/.config/starship/` | Prompt, bracketed module style; found via `STARSHIP_CONFIG` in `config/zsh/.zshenv` |
+| `config/herdr/` | `~/.config/herdr/` | Agent multiplexer: Monokai Charcoal Ember colors, copied from `config/themes/` (herdr can't include files). herdr also keeps its sockets, logs and `session.json` here; they're git-ignored |
 | `home/.ssh/` | `~/.ssh/config`, `~/.ssh/*.pub` | SSH host config and public keys; private keys stay in Bitwarden's SSH agent |
 
 Also:
@@ -42,6 +43,7 @@ Install from the first source that has the package:
 2. **Flathub**, verified apps only, for desktop (GUI) apps → `flatpaks.txt`. `install.sh` adds Flathub with `--subset=verified`, so unverified apps aren't offered.
 3. **Homebrew**, `homebrew-core` only, for CLI tools Fedora lacks → `Brewfile`.
    - No third-party taps.
+   - One exception to homebrew-core: Nerd Fonts come as casks from `homebrew/cask` (Homebrew's own tap), because Fedora doesn't package them. Casks install fonts to `~/.local/share/fonts`. Only font casks, nothing else from `homebrew/cask`.
    - Never install anything dnf already provides (especially `python`, `pkg-config`, `openssl`, compilers).
    - Homebrew's dirs go at the **end** of `PATH` (see the Homebrew section of `config/zsh/.zshrc`), so dnf's tools always win over Homebrew's copies.
 
@@ -52,7 +54,8 @@ Shell plugins are cloned from their upstream repos by `config/zsh/plugins.zsh`, 
 Version notes:
 
 - **atuin** comes from Fedora (18.12), which predates the `daemon-fuzzy` search mode and daemon autostart that the CachyOS config used, so `config/atuin/config.toml` sticks to settings 18.12 understands.
-- **starship, yazi, lf, worktrunk** aren't in Fedora's repos, so they come from Homebrew.
+- **starship, yazi, lf, worktrunk, herdr** aren't in Fedora's repos, so they come from Homebrew.
+- **Nerd Fonts:** JetBrains Mono and Fira Code, from Homebrew casks (see above). Point a terminal at `JetBrainsMono Nerd Font` or `FiraCode Nerd Font` for the icons `eza --icons` and starship use.
 
 ## First-time setup
 

@@ -198,5 +198,7 @@ fi
 
 echo "==> Installing Homebrew packages"
 "$BREW" bundle --file "$DOTFILES/Brewfile"
+# Let fontconfig find the Nerd Fonts the casks put in ~/.local/share/fonts
+fc-cache -f "$HOME/.local/share/fonts" >/dev/null
 
 echo "==> Done. Log out and back in, then finish the manual steps in the README (First-time setup)."
