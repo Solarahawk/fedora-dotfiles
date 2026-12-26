@@ -1,0 +1,13 @@
+// -*- mode: jsonc -*-
+// Fedora's waybar config (/etc/xdg/waybar/config.jsonc) is the base and isn't
+// copied, so Spin updates to it still arrive. Settings here win over it. With
+// no style.css here, waybar still uses Fedora's.
+{
+    "include": ["/etc/xdg/waybar/config.jsonc"],
+
+    "sway/workspaces": {
+        // Sort the buttons by name: numbered workspaces first, then the letter
+        // workspaces A-Z. Without it, letters show in the order they were made.
+        "alphabetical_sort": true
+    }
+}
